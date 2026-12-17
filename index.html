@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive world map of estimated Rohingya populations.">
+<title>Where are Rohingya Now?</title>
+<style>
+html{background:#fff}body{margin:0;padding:0 16px} @media(max-width:767px){body{padding:0 8px}}
+</style>
+</head>
+<body>
+<!-- Rohingya population atlas | Standalone web page -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+#rrf-atlas-v3{--red:#C41E2E;--ink:#20242a;--muted:#626a73;--line:#dfe4e8;--sea:#eaf1f5;width:100%;max-width:1600px;margin:0 auto;padding:24px 0;color:var(--ink);font-family:Poppins,Arial,sans-serif;box-sizing:border-box;isolation:isolate}
+#rrf-atlas-v3 *,#rrf-atlas-v3 *::before,#rrf-atlas-v3 *::after{box-sizing:border-box}
+#rrf-atlas-v3 h2{font-family:inherit;font-size:30px;font-weight:600;line-height:1.3;letter-spacing:-.65px;text-align:center;color:var(--red);margin:0 0 8px}
+#rrf-atlas-v3 .rrf-intro{font-size:13px;line-height:1.7;text-align:center;color:var(--muted);margin:0 0 20px}
+#rrf-atlas-v3 .rrf-frame{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+#rrf-atlas-v3 .rrf-toolbar{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line)}
+#rrf-atlas-v3 button,#rrf-atlas-v3 select{font-family:inherit;line-height:1.3;letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#rrf-atlas-v3 button:focus-visible,#rrf-atlas-v3 select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#rrf-atlas-v3 button{touch-action:manipulation}
+#rrf-atlas-v3 select{flex:1;min-width:0;max-width:360px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:#fff;font-size:13px;padding:8px 12px}
+#rrf-atlas-v3 .rrf-reset{margin-left:auto;border:1px solid var(--red);border-radius:5px;background:var(--red);color:white;font-weight:500;font-size:12px;min-height:44px;padding:10px 18px;white-space:nowrap}
+#rrf-atlas-v3 .rrf-reset:hover{background:#a91825}
+#rrf-atlas-v3 .rrf-regions{display:flex;align-items:center;gap:6px;padding:9px 14px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);background:#fff}
+#rrf-atlas-v3 .rrf-region{flex:none;min-height:40px;border:1px solid transparent;border-radius:5px;padding:9px 13px;font-size:12px;font-weight:500;background:#fff;color:#424951;white-space:nowrap}
+#rrf-atlas-v3 .rrf-region:hover{background:#f8ebed;color:var(--red)}
+#rrf-atlas-v3 .rrf-region[aria-pressed=true]{background:var(--red);color:#fff}
+#rrf-atlas-v3 .rrf-map{height:clamp(520px,56vw,780px);position:relative;background:var(--sea);overflow:hidden;isolation:isolate;min-height:0}
+#rrf-atlas-v3 .rrf-svg{display:block;width:100%;height:100%;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;shape-rendering:geometricPrecision}
+#rrf-atlas-v3 .rrf-svg:active{cursor:grabbing}
+#rrf-atlas-v3 .rrf-country{stroke:#fff;stroke-width:.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;cursor:pointer;outline:none}
+#rrf-atlas-v3 .rrf-country:hover,#rrf-atlas-v3 .rrf-country:focus-visible{filter:brightness(1.12);stroke:#fff;stroke-width:1.8}
+#rrf-atlas-v3 .rrf-country.is-selected{stroke:#fff;stroke-width:2.2;filter:brightness(1.16)}
+#rrf-atlas-v3 .rrf-graticule{fill:none;stroke:#b6c7d1;stroke-width:.65;stroke-opacity:.45;vector-effect:non-scaling-stroke;pointer-events:none}
+#rrf-atlas-v3 .rrf-controls{position:absolute;top:12px;right:12px;z-index:3;display:grid;gap:7px}
+#rrf-atlas-v3 .rrf-control{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #d4dde2;border-radius:6px;background:#fff;color:#252a30;box-shadow:0 2px 6px #20364b12;font-size:24px;font-weight:400}
+#rrf-atlas-v3 .rrf-control:hover{color:var(--red);background:#fff5f6}
+#rrf-atlas-v3 .rrf-control svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rrf-atlas-v3 .rrf-info{position:absolute;left:14px;bottom:14px;width:min(350px,calc(100% - 28px));max-height:46%;overflow:auto;z-index:4;background:#fff;border:1px solid #d9e0e4;border-left:4px solid var(--red);border-radius:7px;padding:16px 38px 16px 16px;box-shadow:0 6px 22px #20364b19;animation:rrf-v3-in .18s ease-out}
+#rrf-atlas-v3 .rrf-info[hidden],#rrf-atlas-v3 .rrf-tip[hidden],#rrf-atlas-v3 .rrf-status[hidden]{display:none!important}
+#rrf-atlas-v3 .rrf-name{font-size:14px;font-weight:500;color:#434950;line-height:1.5;margin:0 0 4px;overflow-wrap:anywhere}
+#rrf-atlas-v3 .rrf-value{font-size:30px;font-weight:600;line-height:1.25;letter-spacing:-.6px;color:var(--red);overflow-wrap:anywhere}
+#rrf-atlas-v3 .rrf-value.is-long{font-size:20px;letter-spacing:0;line-height:1.5}
+#rrf-atlas-v3 .rrf-detail{font-size:12px;line-height:1.7;color:#555e66;white-space:pre-line;margin-top:7px;overflow-wrap:anywhere}
+#rrf-atlas-v3 .rrf-detail:empty{display:none}
+#rrf-atlas-v3 .rrf-close{position:absolute;top:7px;right:7px;width:32px;height:32px;padding:0;display:grid;place-items:center;background:transparent;border:0;border-radius:4px;font-size:23px;color:#50565b}
+#rrf-atlas-v3 .rrf-close:hover{background:#f2f3f4}
+#rrf-atlas-v3 .rrf-tip{position:absolute;z-index:5;pointer-events:none;background:#fff;border:1px solid #dbe0e4;border-radius:6px;box-shadow:0 5px 20px #26374925;padding:11px 14px;max-width:min(275px,calc(100% - 16px))}
+#rrf-atlas-v3 .rrf-tip .rrf-value{font-size:20px;letter-spacing:-.3px}
+#rrf-atlas-v3 .rrf-tip .rrf-value.is-long{font-size:14px;letter-spacing:0}
+#rrf-atlas-v3 .rrf-tip .rrf-name{font-size:12px}
+#rrf-atlas-v3 .rrf-tip .rrf-detail{font-size:11px}
+#rrf-atlas-v3 .rrf-status{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:min(300px,75%);text-align:center;font-size:13px;line-height:1.6;color:#4d5861;padding:12px;background:#ffffffed;border-radius:6px;pointer-events:none}
+#rrf-atlas-v3 .rrf-source{font-size:11px;line-height:1.75;color:#626a73;margin:12px 0 0}
+#rrf-atlas-v3 .rrf-source a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#rrf-atlas-v3 .rrf-frame:fullscreen,#rrf-atlas-v3 .rrf-frame.is-expanded{display:flex;flex-direction:column;width:100%;height:100%;border:0;border-radius:0;background:#fff}
+#rrf-atlas-v3 .rrf-frame.is-expanded{position:fixed;inset:0;height:100vh;height:100dvh;z-index:2147483000}
+#rrf-atlas-v3 .rrf-frame:fullscreen .rrf-map,#rrf-atlas-v3 .rrf-frame.is-expanded .rrf-map{flex:1;height:auto;min-height:0}
+#rrf-atlas-v3.is-immersive{isolation:auto}
+@keyframes rrf-v3-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:767px){
+ #rrf-atlas-v3{padding:18px 0}
+ #rrf-atlas-v3 h2{font-size:20px;letter-spacing:-.4px}
+ #rrf-atlas-v3 .rrf-intro{font-size:12px;margin-bottom:15px;padding:0 4px}
+ #rrf-atlas-v3 .rrf-frame{border-radius:7px}
+ #rrf-atlas-v3 .rrf-toolbar{padding:6px 8px;gap:6px}
+ #rrf-atlas-v3 select{font-size:16px;height:36px;min-height:36px;padding:5px 8px;max-width:none}
+ #rrf-atlas-v3 .rrf-reset{height:36px;min-height:36px;padding:5px 10px;font-size:11px}
+ #rrf-atlas-v3 .rrf-regions{padding:4px 8px;gap:4px}
+ #rrf-atlas-v3 .rrf-region{font-size:11px;padding:5px 10px;min-height:32px}
+ /* Compact mobile layout. Fullscreen retains its original overlay layout. */
+ #rrf-atlas-v3 .rrf-frame:not(:fullscreen):not(.is-expanded) .rrf-map{height:auto;display:flex;flex-direction:column}
+ #rrf-atlas-v3 .rrf-frame:not(:fullscreen):not(.is-expanded) .rrf-svg{height:clamp(235px,62vw,370px);flex:none}
+ #rrf-atlas-v3 .rrf-frame:not(:fullscreen):not(.is-expanded) .rrf-controls{position:relative;inset:auto;order:-1;display:flex;justify-content:flex-end;gap:6px;padding:7px 8px 0}
+ #rrf-atlas-v3 .rrf-frame:not(:fullscreen):not(.is-expanded) .rrf-info{position:relative;inset:auto;width:auto;max-height:none;overflow:visible;margin:0 8px 8px;padding:14px 38px 14px 14px;flex:none}
+ #rrf-atlas-v3 .rrf-frame:not(:fullscreen):not(.is-expanded) .rrf-country{stroke-width:.65}
+ #rrf-atlas-v3 .rrf-frame:not(:fullscreen):not(.is-expanded) .rrf-country.is-selected{stroke-width:1.8}
+ #rrf-atlas-v3 .rrf-controls{top:9px;right:9px;gap:6px}
+ #rrf-atlas-v3 .rrf-info{left:9px;bottom:9px;width:calc(100% - 18px);padding:13px 36px 13px 13px;max-height:48%}
+ #rrf-atlas-v3 .rrf-name{font-size:13px}
+ #rrf-atlas-v3 .rrf-value{font-size:25px}
+ #rrf-atlas-v3 .rrf-value.is-long{font-size:16px;line-height:1.5;letter-spacing:0}
+ #rrf-atlas-v3 .rrf-detail{font-size:12px}
+ #rrf-atlas-v3 .rrf-tip{display:none!important}
+ #rrf-atlas-v3 .rrf-source{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#rrf-atlas-v3 .rrf-info{animation:none}}
+</style>
+
+<section id="rrf-atlas-v3" aria-labelledby="rrf-atlas-title">
+ <h2 id="rrf-atlas-title">Where are Rohingya Now?</h2>
+ <p class="rrf-intro">Click or tap a country to see its estimated Rohingya population.</p>
+ <div class="rrf-frame">
+  <div class="rrf-toolbar">
+   <select class="rrf-select" aria-label="Select a country"><option value="">Select a country</option></select>
+   <button class="rrf-reset" type="button">Reset map</button>
+  </div>
+  <div class="rrf-regions" role="group" aria-label="Map regions">
+   <button type="button" class="rrf-region" data-region="world" aria-pressed="true">World</button>
+   <button type="button" class="rrf-region" data-region="asia" aria-pressed="false">Asia</button>
+   <button type="button" class="rrf-region" data-region="middleeast" aria-pressed="false">Middle East</button>
+   <button type="button" class="rrf-region" data-region="europe" aria-pressed="false">Europe</button>
+   <button type="button" class="rrf-region" data-region="africa" aria-pressed="false">Africa</button>
+   <button type="button" class="rrf-region" data-region="americas" aria-pressed="false">Americas</button>
+   <button type="button" class="rrf-region" data-region="oceania" aria-pressed="false">Oceania</button>
+  </div>
+  <div class="rrf-map">
+   <svg class="rrf-svg" role="group" aria-label="Interactive world map. Drag to pan, pinch or use controls to zoom, select a country for its population." xmlns="http://www.w3.org/2000/svg"></svg>
+   <div class="rrf-status" role="status">Loading world map…</div>
+   <div class="rrf-controls" role="group" aria-label="Map controls">
+    <button type="button" class="rrf-control rrf-plus" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" class="rrf-control rrf-minus" aria-label="Zoom out" title="Zoom out">−</button>
+    <button type="button" class="rrf-control rrf-home" aria-label="Show whole world" title="Show whole world"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6"/></svg></button>
+    <button type="button" class="rrf-control rrf-expand" aria-label="Enter full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+   </div>
+   <div class="rrf-tip" hidden aria-hidden="true"><div class="rrf-name"></div><div class="rrf-value"></div><div class="rrf-detail"></div></div>
+   <div class="rrf-info" hidden aria-live="polite" aria-atomic="true">
+    <button class="rrf-close" type="button" aria-label="Close population details">×</button>
+    <div class="rrf-name"></div><div class="rrf-value"></div><div class="rrf-detail"></div>
+   </div>
+  </div>
+ </div>
+ <p class="rrf-source">Population figures are working estimates supplied for the Rohingya Research Foundation project, not official statistics or independently verified counts. A country without a recorded estimate should not be interpreted as having zero Rohingya residents. Colours do not represent population size. Map data: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
+</section>
+
+<script>
+(async function(){
+ 'use strict';
+ const root=document.getElementById('rrf-atlas-v3');
+ if(!root||root.dataset.initialized)return;
+ root.dataset.initialized='true';
+ const $=s=>root.querySelector(s), frame=$('.rrf-frame'), area=$('.rrf-map'), select=$('.rrf-select'), card=$('.rrf-info'), tip=$('.rrf-tip'), status=$('.rrf-status'), expand=$('.rrf-expand');
+ const population={
+ '050':['Bangladesh','1.5–1.7 million'], '586':['Pakistan','800,000–1 million'],
+ '104':['Myanmar','~500,000','Arakan: ~350,000\nElsewhere in Myanmar: 150,000'],
+ '682':['Saudi Arabia','300,000–340,000'], '458':['Malaysia','200,000–250,000'], '356':['India','30,000–40,000'],
+ '840':['United States','~25,000'], '764':['Thailand','~20,000'], '124':['Canada','~7,000'],
+ '784':['United Arab Emirates','~5,000'], '156':['China','~5,000'], '400':['Jordan','3,000+'],
+ '372':['Ireland','~800'], '392':['Japan','~850'], '554':['New Zealand','~700'], '826':['United Kingdom','~700'],
+ '524':['Nepal','~450'], '792':['Türkiye','~400'], '144':['Sri Lanka','~300'], '634':['Qatar','~100'],
+ '729':['Sudan','~30'], '818':['Egypt','~50–70'], '710':['South Africa','~20'], '414':['Kuwait','~100'],
+ '275':['Palestine','Estimate unavailable'], '434':['Libya','Estimate unavailable'], '422':['Lebanon','Estimate unavailable'],
+ '360':['Indonesia','~7,000'], '608':['Philippines','~200'], '036':['Australia','~10,000']};
+ const europe={'578':'Norway','752':'Sweden','250':'France','528':'Netherlands','208':'Denmark','276':'Germany','756':'Switzerland'};
+ for(const [id,name] of Object.entries(europe))population[id]=[name,'Individual estimate unavailable','Combined estimate: ~1,500 across Norway, Sweden, France, Netherlands, Denmark, Germany and Switzerland.'];
+ const missing='No recorded Rohingya population';
+ const longValues=new Set([missing,'Individual estimate unavailable','Estimate unavailable']);
+ // Rich, flag-inspired country colours. These do not encode population size.
+ const colors={
+ '050':'#207a58','586':'#245f3c','356':'#e09937','524':'#bd3546','144':'#a96d31','064':'#e8af36','462':'#328c5c','004':'#66794f',
+ '104':'#d5ac32','458':'#3e65a1','764':'#545891','360':'#c83f48','608':'#3877b6','704':'#c53b36','116':'#4066a1','418':'#4c60a0','702':'#cd4951','096':'#dfb937','626':'#c5453e',
+ '156':'#bd3936','392':'#c84960','410':'#4977af','408':'#bb414c','496':'#b34c58','158':'#486ca5',
+ '682':'#23784c','784':'#39854f','634':'#853653','414':'#40804b','400':'#b44749','275':'#277548','422':'#b84b4e','792':'#c83d43','818':'#b94848','368':'#507b3e','364':'#338451','760':'#43834c','512':'#bd4844','887':'#b64248','048':'#c4484f',
+ '826':'#405b93','372':'#3c915b','250':'#3c66ab','276':'#d09b33','528':'#4a66a0','756':'#c83a40','578':'#b33946','752':'#3975ae','208':'#ba3f45','246':'#4e7cb4','352':'#416caf','380':'#438957','724':'#d1a133','620':'#4b833f','040':'#c0444f','056':'#cba333','616':'#ce6170','203':'#426eab','703':'#4c6baa','348':'#4c8050','642':'#4b71af','100':'#498b51','300':'#377fba','804':'#4780bd','643':'#5e75a5','191':'#c34a52','688':'#805887','008':'#bc3540','070':'#486dad','233':'#4883b7','428':'#984254','440':'#b99a37','112':'#ae5248','498':'#c99e38','499':'#b54340','807':'#c1403b','705':'#5075ae','442':'#4d91bc','470':'#c3575d','196':'#c19b47',
+ '840':'#435987','124':'#c13e47','484':'#3f8054','320':'#5097c4','188':'#436ca6','591':'#6f70a6','192':'#4073b2','332':'#4967ac','214':'#4873af','340':'#4e8cbd','558':'#407fb6','222':'#4670a6','084':'#4965a8','388':'#508c46','044':'#419ba9','630':'#bb434f','780':'#b3444b','304':'#bf6269',
+ '076':'#39854a','032':'#59a0cb','152':'#436ca6','604':'#c3464e','170':'#d8aa35','862':'#d1a435','218':'#d4ab35','068':'#638c36','858':'#5c9dc8','600':'#a34a6d','328':'#498d3e','740':'#478048',
+ '710':'#3d805e','729':'#b34547','434':'#308051','012':'#3b8e56','504':'#b33a42','788':'#c4424b','566':'#3e925b','404':'#48834d','231':'#759333','706':'#4b96c8','288':'#c8a633','686':'#639338','466':'#7b9e3b','562':'#ce9b41','148':'#4967aa','120':'#6a8938','800':'#bf9236','834':'#38918a','646':'#4592ba','108':'#60954b','180':'#4288bb','178':'#879e35','024':'#b14349','508':'#4e8e45','894':'#40813e','716':'#789638','072':'#5096c2','516':'#477bb5','450':'#5d903f','728':'#3e8c81','232':'#5b9440','478':'#39844a','854':'#a38335','324':'#ad9939','624':'#bc9236','694':'#4d9962','430':'#4e6ba2','384':'#ce923c','204':'#779d45','768':'#5c8b41','266':'#559367','226':'#539363','140':'#5b7ba4','262':'#5d9eb4','426':'#4880ab','748':'#9e524f','454':'#9f5049','270':'#4a72a4',
+ '398':'#3e9eae','860':'#4096ae','795':'#388e49','417':'#c14442','762':'#af7550','031':'#3895b2','268':'#c75960','051':'#c99045',
+ '036':'#406096','554':'#466197','598':'#ae5344','242':'#579ec6','090':'#399486','548':'#498544','540':'#4d8770','882':'#b64b54','776':'#bd4145'};
+ function idFor(f){
+  const name=f.properties?.name||'Unknown territory',raw=f.id==null?'':String(f.id).padStart(3,'0');
+  if(raw==='376'||raw==='275'||/^(Israel|Palestine|West Bank|Gaza Strip)$/i.test(name))return '275';
+  return /^\d{3}$/.test(raw)&&raw!=='000'?raw:'territory:'+name;
+ }
+ function infoFor(id,name){const d=population[id];return {id,name:d?.[0]||name||id,value:d?.[1]||missing,detail:d?.[2]||''};}
+ function featureInfo(f){return infoFor(idFor(f),f.properties?.name);}
+ function fillInfo(el,info){el.querySelector('.rrf-name').textContent=info.name;const v=el.querySelector('.rrf-value');v.textContent=info.value;v.classList.toggle('is-long',longValues.has(info.value));el.querySelector('.rrf-detail').textContent=info.detail;}
+ let currentId=null, onCountry=()=>{}, resetMap=()=>{}, closeMap=()=>{};
+ function showInfo(info){currentId=info.id;fillInfo(card,info);card.hidden=false;select.value=info.id;}
+ function clearInfo(){currentId=null;card.hidden=true;tip.hidden=true;select.value='';closeMap();}
+ function setOptions(map){const prev=select.value;select.replaceChildren(new Option('Select a country',''));for(const [id,name] of [...map].sort((a,b)=>a[1].localeCompare(b[1])))select.add(new Option(name,id));select.value=prev;}
+ const baseOptions=new Map(Object.entries(population).map(([id,d])=>[id,d[0]]));setOptions(baseOptions);
+ select.addEventListener('change',()=>{if(!select.value){clearInfo();return;}const id=select.value;showInfo(infoFor(id,select.options[select.selectedIndex].text));onCountry(id);});
+ $('.rrf-close').addEventListener('click',clearInfo);
+ $('.rrf-reset').addEventListener('click',()=>{clearInfo();resetMap();});
+ $('.rrf-home').addEventListener('click',()=>{clearInfo();resetMap();});
+ // Fullscreen with a fixed-position fallback for browsers without element fullscreen.
+ let oldOverflow='',oldPosition=null;
+ function fullState(active){expand.setAttribute('aria-pressed',String(active));expand.setAttribute('aria-label',active?'Exit full screen':'Enter full screen');expand.title=active?'Exit full screen':'Full screen';expand.querySelector('path').setAttribute('d',active?'M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5':'M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5');}
+ function endExpanded(){if(!frame.classList.contains('is-expanded'))return;frame.classList.remove('is-expanded');root.classList.remove('is-immersive');document.body.style.overflow=oldOverflow;if(oldPosition)window.scrollTo(oldPosition.x,oldPosition.y);fullState(false);}
+ expand.addEventListener('click',async()=>{if(document.fullscreenElement===frame){await document.exitFullscreen();return;}if(frame.classList.contains('is-expanded')){endExpanded();return;}if(frame.requestFullscreen){try{await frame.requestFullscreen();return;}catch(e){/* iOS fallback */}}oldOverflow=document.body.style.overflow;oldPosition={x:window.scrollX,y:window.scrollY};root.classList.add('is-immersive');frame.classList.add('is-expanded');document.body.style.overflow='hidden';fullState(true);});
+ document.addEventListener('fullscreenchange',()=>fullState(document.fullscreenElement===frame));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(frame.classList.contains('is-expanded'))endExpanded();else if(!card.hidden)clearInfo();}});
+ // Load pinned libraries only if not already available; allow a second CDN if needed.
+ function script(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.async=true;const timer=setTimeout(()=>{s.remove();reject(Error('Script timed out'));},12000);s.onload=()=>{clearTimeout(timer);resolve();};s.onerror=()=>{clearTimeout(timer);s.remove();reject(Error('Script unavailable'));};document.head.append(s);});}
+ async function lib(test,urls){if(test())return;for(const url of urls){try{await script(url);if(test())return;}catch(e){}}throw Error('Map library unavailable');}
+ const dataURL='https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-';
+ async function getWorld(detail){const urls=[dataURL+detail+'.json','https://unpkg.com/world-atlas@2.0.2/countries-'+detail+'.json'];for(const url of urls){try{const response=await fetch(url,{signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});if(!response.ok)throw Error('HTTP '+response.status);return await response.json();}catch(e){}}throw Error('Map data unavailable');}
+ try{
+  await Promise.all([
+   lib(()=>window.d3?.geoNaturalEarth1&&window.d3?.zoom&&window.d3?.geoPath,['https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js','https://unpkg.com/d3@7.9.0/dist/d3.min.js']),
+   lib(()=>window.topojson?.feature,['https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js','https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js'])]);
+  const d3=window.d3,topo=window.topojson;
+  // D3 uses clockwise exterior rings and counterclockwise holes for land polygons.
+  // Repair each polygon separately, including tiny islands in the detailed atlas.
+  const hemisphere = 2 * Math.PI;
+  const sphereArea = 4 * Math.PI;
+  const areaEpsilon = 1e-13;
+  function cleanRing(ring, hole=false){
+   if(!Array.isArray(ring))return null;
+   const points=[];
+   for(const p of ring){
+    if(!Array.isArray(p)||!Number.isFinite(p[0])||!Number.isFinite(p[1]))return null;
+    const last=points[points.length-1];
+    if(!last||last[0]!==p[0]||last[1]!==p[1])points.push([p[0],p[1]]);
+   }
+   if(points.length<3)return null;
+   const first=points[0],last=points[points.length-1];
+   if(first[0]!==last[0]||first[1]!==last[1])points.push(first.slice());
+   if(points.length<4)return null;
+   const a=d3.geoArea({type:'Polygon',coordinates:[points]});
+   if(!Number.isFinite(a)||Math.min(a,Math.abs(sphereArea-a))<areaEpsilon)return null;
+   if(hole ? a<hemisphere : a>hemisphere)points.reverse();
+   return points;
+  }
+  function cleanPolygon(rings){
+   const outer=cleanRing(rings[0]);
+   if(!outer)return null;
+   const result=[outer,...rings.slice(1).map(r=>cleanRing(r,true)).filter(Boolean)];
+   const a=d3.geoArea({type:'Polygon',coordinates:result});
+   if(!Number.isFinite(a)||a>=hemisphere||a<areaEpsilon)return null;
+   return result;
+  }
+  function featuresOf(world){
+   return topo.feature(world,world.objects.countries).features
+    .filter(f=>String(f.id).padStart(3,'0')!=='010'&&f.properties?.name!=='Antarctica')
+    .map(f=>{
+     const g=f.geometry;
+     if(!g)return null;
+     const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+     const repaired=polys.map(cleanPolygon).filter(Boolean);
+     if(!repaired.length)return null;
+     const geometry={type:'MultiPolygon',coordinates:repaired};
+     const a=d3.geoArea(geometry);
+     if(!Number.isFinite(a)||a>=hemisphere)return null;
+     return {...f,geometry};
+    }).filter(Boolean);
+  }
+  // A country must not cover a substantial fraction of the projected globe.
+  // Refuse an unsafe detail upgrade rather than replacing the working map.
+  function validateProjected(features,path){
+   const globe=path.area({type:'Sphere'});
+   if(!Number.isFinite(globe)||globe<=0||features.length<100)throw Error('Invalid world geometry');
+   for(const f of features){
+    const a=path.area(f);
+    if(!Number.isFinite(a)||a>globe*.25)throw Error('Invalid projected geometry: '+f.properties?.name);
+   }
+  }
+  let features=featuresOf(await getWorld('50m'));
+  const svg=d3.select($('.rrf-svg')), layer=svg.append('g'), grid=layer.append('path').attr('class','rrf-graticule'), land=layer.append('g');
+  const projection=d3.geoNaturalEarth1().precision(.12).fitExtent([[12,12],[1488,748]],{type:'FeatureCollection',features});
+  const path=d3.geoPath(projection);if(path.digits)path.digits(3);
+  validateProjected(features,path);
+  grid.attr('d',path(d3.geoGraticule().step([30,30])()));
+  let w=0,h=0,minScale=0.25,worldBounds=path.bounds({type:'FeatureCollection',features}),paths,activeRegion='world',initial=true,hdLoading=false,hdLoaded=false,hdFailed=false;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile=()=>matchMedia('(max-width:767px)').matches;
+  const compactMobile=()=>mobile()&&document.fullscreenElement!==frame&&!frame.classList.contains('is-expanded');
+  const worldPadding=()=>compactMobile()?4:12;
+  const duration=reduced?0:380;
+  const regionBounds={asia:[32,-12,151,68],middleeast:[24,10,66,43],europe:[-25,33,45,72],africa:[-25,-38,55,38],americas:[-165,-58,-30,78],oceania:[105,-50,179,8]};
+  function boundsForRegion(name){const [west,south,east,north]=regionBounds[name],points=[];for(let x=west;x<=east;x+=2){for(let y=south;y<=north;y+=2)points.push(projection([x,y]));points.push(projection([x,north]));}for(let y=south;y<=north;y+=2)points.push(projection([east,y]));points.push(projection([east,north]));return [[d3.min(points,p=>p[0]),d3.min(points,p=>p[1])],[d3.max(points,p=>p[0]),d3.max(points,p=>p[1])]];}
+  function transformFor(bounds,padding=16,offset=0){const [[x0,y0],[x1,y1]]=bounds;const aw=Math.max(1,w-2*padding),ah=Math.max(1,h-2*padding-offset);const k=Math.min(32,Math.max(minScale,Math.min(aw/Math.max(1,x1-x0),ah/Math.max(1,y1-y0))));return d3.zoomIdentity.translate(w/2,(h-offset)/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);}
+  function hideTip(){tip.hidden=true;}
+  function hover(e,f){if(e.pointerType==='touch'||mobile()||!matchMedia('(hover:hover)').matches)return;fillInfo(tip,featureInfo(f));tip.hidden=false;const r=area.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(e.clientX-r.left+14,r.width-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,Math.min(e.clientY-r.top+14,r.height-tip.offsetHeight-8))+'px';}
+  function highlight(){if(paths)paths.classed('is-selected',f=>idFor(f)===currentId).attr('aria-pressed',f=>String(idFor(f)===currentId));}
+  closeMap=highlight;
+  function selectFeature(f){showInfo(featureInfo(f));highlight();hideTip();}
+  function draw(){const priorFocus=document.activeElement?.getAttribute('data-country');paths=land.selectAll('path').data(features,f=>String(f.id??'')+'|'+(f.properties?.name||'')).join('path').attr('class','rrf-country').attr('data-country',idFor).attr('d',path).attr('fill',f=>colors[idFor(f)]||'#a09ca7').attr('tabindex',0).attr('role','button').attr('aria-label',f=>{const i=featureInfo(f);return i.name+': '+i.value;}).on('pointerenter pointermove',hover).on('pointerleave',hideTip).on('click',(e,f)=>{if(!e.defaultPrevented)selectFeature(f);}).on('keydown',(e,f)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectFeature(f);}});highlight();const names=new Map(baseOptions);for(const f of features){const i=featureInfo(f);names.set(i.id,i.name);}setOptions(names);if(priorFocus){const target=paths.filter(f=>idFor(f)===priorFocus).node();if(target)target.focus({preventScroll:true});}}
+  const zoom=d3.zoom().scaleExtent([.15,32]).clickDistance(7).tapDistance(14).filter(e=>e.type!=='wheel'&&!e.button).on('zoom',e=>{layer.attr('transform',e.transform);hideTip();if(e.transform.k>Math.max(1.4,minScale*3))loadHD();});
+  svg.call(zoom).on('dblclick.zoom',null);
+  function move(t,animate=true){svg.interrupt();if(animate&&duration)svg.transition().duration(duration).call(zoom.transform,t);else svg.call(zoom.transform,t);}
+  function markRegion(name){activeRegion=name;root.querySelectorAll('.rrf-region').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.region===name)));}
+  function goRegion(name,animate=true){markRegion(name);const b=name==='world'?worldBounds:boundsForRegion(name);move(transformFor(b,name==='world'?worldPadding():(compactMobile()?10:24)),animate);}
+  resetMap=()=>goRegion('world');
+  function zoomCountry(id,animate=true){const matches=features.filter(f=>idFor(f)===id);if(!matches.length)return;const b=path.bounds({type:'FeatureCollection',features:matches});const off=mobile()&&!compactMobile()&&!card.hidden?Math.min(card.offsetHeight+20,h*.40):0;move(transformFor(b,compactMobile()?20:36,off),animate);}
+  onCountry=id=>{highlight();zoomCountry(id);};
+  function resize(){const r=svg.node().getBoundingClientRect();if(!r.width||!r.height)return;const nw=r.width,nh=r.height;if(Math.abs(nw-w)<1&&Math.abs(nh-h)<1)return;const old=w&&h?d3.zoomTransform(svg.node()):null,center=old?old.invert([w/2,h/2]):null,oldMin=minScale;w=nw;h=nh;svg.attr('viewBox',`0 0 ${w} ${h}`);const [[x0,y0],[x1,y1]]=worldBounds;const p=2*worldPadding();minScale=Math.min((w-p)/(x1-x0),(h-p)/(y1-y0));minScale=Math.max(.04,minScale);zoom.extent([[0,0],[w,h]]).scaleExtent([minScale,32]).translateExtent([[x0-450,y0-450],[x1+450,y1+450]]);if(initial){initial=false;goRegion(mobile()?'asia':'world',false);}else if(center&&old){const k=Math.min(32,Math.max(minScale,old.k*(minScale/oldMin)));move(d3.zoomIdentity.translate(w/2,h/2).scale(k).translate(-center[0],-center[1]),false);}else goRegion(activeRegion,false);}
+  async function loadHD(){if(hdLoaded||hdLoading||hdFailed)return;hdLoading=true;try{const next=featuresOf(await getWorld('10m'));if(next.length<features.length*.8)throw Error('Incomplete detail data');validateProjected(next,path);features=next;hdLoaded=true;draw();if(currentId)highlight();}catch(e){hdFailed=true;console.warn('RRF atlas: detailed boundaries unavailable; retaining 50m geometry.',e);}finally{hdLoading=false;}}
+  draw();resize();status.hidden=true;
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(svg.node());else window.addEventListener('resize',resize);
+  document.addEventListener('fullscreenchange',resize);
+  root.querySelectorAll('.rrf-region').forEach(b=>b.addEventListener('click',()=>{clearInfo();goRegion(b.dataset.region);}));
+  $('.rrf-plus').addEventListener('click',()=>{svg.interrupt();svg.transition().duration(duration).call(zoom.scaleBy,1.65);});
+  $('.rrf-minus').addEventListener('click',()=>{svg.interrupt();svg.transition().duration(duration).call(zoom.scaleBy,1/1.65);});
+  // Keep the validated 1:50m overview. Load 1:10m only when zooming into a region.
+  // This avoids unnecessary geometry downloads on mobile.
+ }catch(e){console.error('RRF atlas:',e);status.textContent='Map unavailable. You can still select a country above.';status.hidden=false;$('.rrf-plus').disabled=true;$('.rrf-minus').disabled=true;root.querySelectorAll('.rrf-region').forEach(b=>b.disabled=true);}
+})();
+</script>
+
+
+
+
+</body>
+</html>
